@@ -8,7 +8,7 @@ except ImportError:
 from data.scrapin import ScrapInClient
 
 # Swap this URL for any real LinkedIn profile URL
-TEST_LINKEDIN_URL = "https://www.linkedin.com/in/williamhgates/"
+TEST_LINKEDIN_URL = "https://www.linkedin.com/in/ehrenabbott/"
 
 
 async def main() -> None:
