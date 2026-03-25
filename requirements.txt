@@ -2,3 +2,7 @@ httpx
 pydantic
 python-dotenv
 rich
+fastapi
+uvicorn
+jinja2
+python-multipart
