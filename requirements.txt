@@ -6,3 +6,6 @@ fastapi
 uvicorn
 jinja2
 python-multipart
+langgraph
+langchain-anthropic
+langchain-core
