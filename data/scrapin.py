@@ -181,15 +181,22 @@ class ScrapInClient:
             self._safe_raise(response)
             payload = response.json()
 
+        seen = set()
         results = []
-        for item in (payload.get("data") or {}).get("items", [])[:max_results]:
+        for item in (payload.get("data") or {}).get("data", []):
+            url = item.get("linkedinUrl")
+            if not url or url in seen:
+                continue
+            seen.add(url)
             name = " ".join(filter(None, [item.get("firstName"), item.get("lastName")])) or None
             results.append(
                 ProfileSummary(
                     name=name,
-                    linkedin_url=item.get("linkedinUrl"),
+                    linkedin_url=url,
                     headline=item.get("headline"),
-                    current_company=(item.get("currentPosition") or {}).get("companyName"),
+                    current_company=item.get("currentCompanyName"),
                 )
             )
+            if len(results) >= max_results:
+                break
         return results
