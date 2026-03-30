@@ -132,18 +132,50 @@ class ScrapInClient:
         )
 
     async def search_people(
-        self, school: str, skills: list[str], max_results: int = 10
+        self,
+        headline: str | None = None,
+        current_position_title: str | None = None,
+        current_company_name: str | None = None,
+        current_company_industry: str | None = None,
+        location_country: str | None = None,
+        location_city: str | None = None,
+        first_name: str | None = None,
+        last_name: str | None = None,
+        max_results: int = 10,
     ) -> list[ProfileSummary]:
         """
-        Search for people by school and skills.
-        Stub — exact search endpoint and filter params TBD from full API docs.
+        Search for people using the /v2/search/persons endpoint.
+
+        Note: the API does not support filtering by school or skills directly.
+        Use headline or currentPositionTitle to find NLP/AI/ML profiles.
+        Filter by school must be done post-fetch by checking education fields.
         """
+        body: dict = {"page": 1, "perPage": min(max_results, 100)}
+        if headline:
+            body["headline"] = headline
+        if current_position_title:
+            body["currentPositionTitle"] = current_position_title
+        if current_company_name:
+            body["currentCompanyName"] = current_company_name
+        if current_company_industry:
+            body["currentCompanyIndustry"] = current_company_industry
+        if first_name:
+            body["firstName"] = first_name
+        if last_name:
+            body["lastName"] = last_name
+        if location_country or location_city:
+            body["location"] = {}
+            if location_country:
+                body["location"]["country"] = location_country
+            if location_city:
+                body["location"]["city"] = location_city
+
         await self._delay()
         async with httpx.AsyncClient() as client:
             response = await client.post(
                 f"{BASE_URL}/v2/search/persons",
                 headers=self._headers(),
-                json={"school": school, "skills": skills, "limit": max_results},
+                json=body,
                 timeout=30,
             )
             self._safe_raise(response)
@@ -155,7 +187,7 @@ class ScrapInClient:
             results.append(
                 ProfileSummary(
                     name=name,
-                    linkedin_url=item.get("url"),
+                    linkedin_url=item.get("linkedinUrl"),
                     headline=item.get("headline"),
                     current_company=(item.get("currentPosition") or {}).get("companyName"),
                 )
