@@ -59,6 +59,15 @@ class ScrapInClient:
     async def _delay(self) -> None:
         await asyncio.sleep(random.uniform(2, 5))
 
+    def _safe_raise(self, response: httpx.Response) -> None:
+        """Raise an HTTP error without exposing the API key in the URL."""
+        if response.is_error:
+            raise httpx.HTTPStatusError(
+                f"HTTP {response.status_code} for {response.url.copy_with(params={k: v for k, v in response.url.params.items() if k != 'apikey'})}",
+                request=response.request,
+                response=response,
+            )
+
     async def get_profile(self, linkedin_url: str) -> LinkedInProfile:
         await self._delay()
         params = {"apikey": self._api_key, "linkedinUrl": linkedin_url}
@@ -66,7 +75,7 @@ class ScrapInClient:
             response = await client.get(
                 f"{BASE_URL}/enrichment/profile", params=params, timeout=30
             )
-            response.raise_for_status()
+            self._safe_raise(response)
             data = response.json()
 
         person = data.get("person", {})
@@ -136,7 +145,7 @@ class ScrapInClient:
             response = await client.get(
                 f"{BASE_URL}/enrichment/search", params=params, timeout=30
             )
-            response.raise_for_status()
+            self._safe_raise(response)
             data = response.json()
 
         results = []
