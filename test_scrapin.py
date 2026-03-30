@@ -35,16 +35,28 @@ async def test_search_raw() -> None:
 
     test_cases = [
         {
-            "label": "headline: NLP",
-            "payload": {"headline": "NLP", "page": 1, "perPage": 5},
+            "label": "title: NLP engineer + country: US",
+            "payload": {
+                "currentPositionTitle": "NLP engineer",
+                "location": {"country": "United States"},
+                "page": 1, "perPage": 5,
+            },
         },
         {
-            "label": "currentPositionTitle: machine learning engineer",
-            "payload": {"currentPositionTitle": "machine learning engineer", "page": 1, "perPage": 5},
+            "label": "title: ML engineer + industry: Technology",
+            "payload": {
+                "currentPositionTitle": "machine learning engineer",
+                "currentCompanyIndustry": "Technology",
+                "page": 1, "perPage": 5,
+            },
         },
         {
-            "label": "headline: AI + location US",
-            "payload": {"headline": "AI", "location": {"country": "United States"}, "page": 1, "perPage": 5},
+            "label": "headline: NLP + country: US",
+            "payload": {
+                "headline": "NLP",
+                "location": {"country": "United States"},
+                "page": 1, "perPage": 5,
+            },
         },
     ]
 
@@ -55,7 +67,7 @@ async def test_search_raw() -> None:
                 "https://api.reversecontact.com/v2/search/persons",
                 headers=headers,
                 json=case["payload"],
-                timeout=30,
+                timeout=60,
             )
             print(f"Status: {resp.status_code}")
             pprint(resp.json())
